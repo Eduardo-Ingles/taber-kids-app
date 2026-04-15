@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taber Kids Torino</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .header p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Login Screen */
+        .login-box {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #4f46e5;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.25rem;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            background: #6366f1;
+            color: white;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        /* Student Item */
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-name {
+            font-weight: 500;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .student-age {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .student-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 0.875rem;
+            font-size: 0.875rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-small.present {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-small.absent {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-small.grade {
+            background: #f59e0b;
+            color: white;
+        }
+
+        /* Attendance Filter */
+        .day-filter {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .day-btn {
+            flex: 1;
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .day-btn.active {
+            background: #6366f1;
+            color: white;
+            border-color: #6366f1;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            float: right;
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #6366f1;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+        }
+
+        /* Error */
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        /* Success */
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            padding: 0.75rem 1.25rem;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🙏 Taber Kids Torino</h1>
+        <p>Sistema de Asistencia y Calificaciones</p>
+    </div>
+
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="screen active">
+            <div class="login-box">
+                <h2 style="margin-bottom: 1.5rem; text-align: center;">Iniciar Sesión</h2>
+                <div id="loginError" class="error hidden"></div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required placeholder="maestro@tabertorino.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn">Entrar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main App Screen -->
+        <div id="appScreen" class="screen">
+            <!-- Navigation -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="students">👶 Estudiantes</button>
+                <button class="nav-tab" data-tab="attendance">✓ Asistencia</button>
+                <button class="nav-tab" data-tab="grades">📝 Calificaciones</button>
+            </div>
+
+            <!-- Students Tab -->
+            <div id="studentsTab" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Lista de Niños</h3>
+                        <button class="btn-small" style="background: #6366f1; color: white;" onclick="openAddStudentModal()">+ Agregar</button>
+                    </div>
+                    <div id="studentsList" class="loading">Cargando...</div>
+                </div>
+            </div>
+
+            <!-- Attendance Tab -->
+            <div id="attendanceTab" class="tab-content hidden">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayPresent">0</div>
+                        <div class="stat-label">Presentes hoy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayTotal">0</div>
+                        <div class="stat-label">Total niños</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 1rem;">Registrar Asistencia</h3>
+                    <div class="day-filter">
+                        <button class="day-btn" data-day="miércoles">Miércoles</button>
+                        <button class="day-btn" data-day="viernes">Viernes</button>
+                        <button class="day-btn active" data-day="domingo">Domingo</button>
+                    </div>
+                    <div id="attendanceList" class="loading">Cargando...</div>
+                </div>
+            </div>
+
+            <!-- Grades Tab -->
+            <div id="gradesTab" class="tab-content hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Calificaciones</h3>
+                        <button class="btn-small" style="background: #f59e0b; color: white;" onclick="openAddGradeModal()">+ Nueva Nota</button>
+                    </div>
+                    <div id="gradesList" class="loading">Cargando...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('addStudentModal')">×</button>
+            <div class="modal-header">
+                <h3 class="modal-title">Agregar Estudiante</h3>
+            </div>
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="studentName" required>
+                </div>
+                <div class="form-group">
+                    <label>Apellido</label>
+                    <input type="text" id="studentLastname" required>
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Nacimiento</label>
+                    <input type="date" id="studentBirthdate" required>
+                </div>
+                <button type="submit" class="btn">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Grade Modal -->
+    <div id="addGradeModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('addGradeModal')">×</button>
+            <div class="modal-header">
+                <h3 class="modal-title">Agregar Calificación</h3>
+            </div>
+            <form id="addGradeForm">
+                <div class="form-group">
+                    <label>Estudiante</label>
+                    <select id="gradeStudent" required style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        <option value="">Seleccionar...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Actividad</label>
+                    <input type="text" id="gradeActivity" required placeholder="Ej: Memorización Juan 3:16">
+                </div>
+                <div class="form-group">
+                    <label>Nota (0-10)</label>
+                    <input type="number" id="gradeScore" min="0" max="10" step="0.5" required>
+                </div>
+                <div class="form-group">
+                    <label>Comentarios</label>
+                    <textarea id="gradeComments" rows="3" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; font-family: inherit;"></textarea>
+                </div>
+                <button type="submit" class="btn">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <button class="logout-btn hidden" id="logoutBtn" onclick="logout()">🚪 Cerrar Sesión</button>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, doc, updateDoc, deleteDoc, Timestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyApSKgnSLFCyg6xebyEAE95OuaKIEqe2fs",
+            authDomain: "taber-kids-torino.firebaseapp.com",
+            projectId: "taber-kids-torino",
+            storageBucket: "taber-kids-torino.firebasestorage.app",
+            messagingSenderId: "707987610303",
+            appId: "1:707987610303:web:8fe57d04691d622ad440a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.db = db;
+        window.auth = auth;
+
+        // Auth State
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('loginScreen').classList.remove('active');
+                document.getElementById('appScreen').classList.add('active');
+                document.getElementById('logoutBtn').classList.remove('hidden');
+                loadStudents();
+                loadAttendance();
+                loadGrades();
+            } else {
+                document.getElementById('loginScreen').classList.add('active');
+                document.getElementById('appScreen').classList.remove('active');
+                document.getElementById('logoutBtn').classList.add('hidden');
+            }
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                errorDiv.textContent = 'Error: Email o contraseña incorrectos';
+                errorDiv.classList.remove('hidden');
+            }
+        });
+
+        // Logout
+        window.logout = async () => {
+            await signOut(auth);
+        };
+
+        // Tab Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+                document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            });
+        });
+
+        // Load Students
+        async function loadStudents() {
+            const list = document.getElementById('studentsList');
+            try {
+                const q = query(collection(db, 'estudiantes'), orderBy('apellido'));
+                const snapshot = await getDocs(q);
+                
+                if (snapshot.empty) {
+                    list.innerHTML = '<p style="text-align: center; color: #64748b; padding: 2rem;">No hay estudiantes registrados</p>';
+                    return;
+                }
+
+                list.innerHTML = '';
+                snapshot.forEach((doc) => {
+                    const student = doc.data();
+                    const age = calculateAge(student.fechaNacimiento);
+                    
+                    const item = document.createElement('div');
+                    item.className = 'student-item';
+                    item.innerHTML = `
+                        <div class="student-info">
+                            <div class="student-name">${student.nombre} ${student.apellido}</div>
+                            <div class="student-age">${age} años</div>
+                        </div>
+                        <div class="student-actions">
+                            <button class="btn-small" style="background: #ef4444; color: white;" onclick="deleteStudent('${doc.id}')">🗑️</button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+            } catch (error) {
+                list.innerHTML = '<p class="error">Error al cargar estudiantes</p>';
+                console.error(error);
+            }
+        }
+        window.loadStudents = loadStudents;
+
+        // Calculate Age
+        function calculateAge(birthdate) {
+            const birth = new Date(birthdate);
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            const monthDiff = today.getMonth() - birth.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        // Add Student
+        document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, 'estudiantes'), {
+                    nombre: document.getElementById('studentName').value,
+                    apellido: document.getElementById('studentLastname').value,
+                    fechaNacimiento: document.getElementById('studentBirthdate').value,
+                    activo: true
+                });
+                closeModal('addStudentModal');
+                document.getElementById('addStudentForm').reset();
+                loadStudents();
+            } catch (error) {
+                alert('Error al agregar estudiante');
+                console.error(error);
+            }
+        });
+
+        // Delete Student
+        window.deleteStudent = async (id) => {
+            if (confirm('¿Eliminar este estudiante?')) {
+                try {
+                    await deleteDoc(doc(db, 'estudiantes', id));
+                    loadStudents();
+                } catch (error) {
+                    alert('Error al eliminar');
+                }
+            }
+        };
+
+        // Load Attendance
+        let currentDay = 'domingo';
+        async function loadAttendance() {
+            const list = document.getElementById('attendanceList');
+            try {
+                const studentsSnapshot = await getDocs(query(collection(db, 'estudiantes'), orderBy('apellido')));
+                const today = new Date().toISOString().split('T')[0];
+                
+                const attendanceSnapshot = await getDocs(
+                    query(collection(db, 'asistencia'), 
+                        where('fecha', '==', today),
+                        where('dia', '==', currentDay))
+                );
+                
+                const attendance = {};
+                attendanceSnapshot.forEach(doc => {
+                    attendance[doc.data().estudianteId] = doc.data().presente;
+                });
+
+                list.innerHTML = '';
+                let presentCount = 0;
+                
+                studentsSnapshot.forEach((doc) => {
+                    const student = doc.data();
+                    const isPresent = attendance[doc.id];
+                    if (isPresent) presentCount++;
+                    
+                    const item = document.createElement('div');
+                    item.className = 'student-item';
+                    item.innerHTML = `
+                        <div class="student-info">
+                            <div class="student-name">${student.nombre} ${student.apellido}</div>
+                        </div>
+                        <div class="student-actions">
+                            <button class="btn-small ${isPresent === true ? 'present' : ''}" onclick="markAttendance('${doc.id}', true)">✓ Presente</button>
+                            <button class="btn-small ${isPresent === false ? 'absent' : ''}" onclick="markAttendance('${doc.id}', false)">✗ Ausente</button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+
+                document.getElementById('todayPresent').textContent = presentCount;
+                document.getElementById('todayTotal').textContent = studentsSnapshot.size;
+            } catch (error) {
+                list.innerHTML = '<p class="error">Error al cargar asistencia</p>';
+                console.error(error);
+            }
+        }
+        window.loadAttendance = loadAttendance;
+
+        // Day Filter
+        document.querySelectorAll('.day-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentDay = btn.dataset.day;
+                loadAttendance();
+            });
+        });
+
+        // Mark Attendance
+        window.markAttendance = async (studentId, present) => {
+            const today = new Date().toISOString().split('T')[0];
+            try {
+                const q = query(collection(db, 'asistencia'),
+                    where('estudianteId', '==', studentId),
+                    where('fecha', '==', today),
+                    where('dia', '==', currentDay));
+                const snapshot = await getDocs(q);
+                
+                if (snapshot.empty) {
+                    await addDoc(collection(db, 'asistencia'), {
+                        estudianteId: studentId,
+                        fecha: today,
+                        dia: currentDay,
+                        presente: present,
+                        timestamp: Timestamp.now()
+                    });
+                } else {
+                    await updateDoc(doc(db, 'asistencia', snapshot.docs[0].id), {
+                        presente: present,
+                        timestamp: Timestamp.now()
+                    });
+                }
+                loadAttendance();
+            } catch (error) {
+                alert('Error al registrar asistencia');
+                console.error(error);
+            }
+        };
+
+        // Load Grades
+        async function loadGrades() {
+            const list = document.getElementById('gradesList');
+            const select = document.getElementById('gradeStudent');
+            
+            try {
+                // Load students for dropdown
+                const studentsSnapshot = await getDocs(query(collection(db, 'estudiantes'), orderBy('apellido')));
+                select.innerHTML = '<option value="">Seleccionar...</option>';
+                const studentMap = {};
+                
+                studentsSnapshot.forEach(doc => {
+                    const student = doc.data();
+                    studentMap[doc.id] = `${student.nombre} ${student.apellido}`;
+                    select.innerHTML += `<option value="${doc.id}">${student.nombre} ${student.apellido}</option>`;
+                });
+
+                // Load grades
+                const gradesSnapshot = await getDocs(query(collection(db, 'calificaciones'), orderBy('fecha', 'desc')));
+                
+                if (gradesSnapshot.empty) {
+                    list.innerHTML = '<p style="text-align: center; color: #64748b; padding: 2rem;">No hay calificaciones registradas</p>';
+                    return;
+                }
+
+                list.innerHTML = '';
+                gradesSnapshot.forEach((doc) => {
+                    const grade = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; margin-bottom: 0.5rem;">${studentMap[grade.estudianteId] || 'Estudiante'}</div>
+                                <div style="color: #64748b; font-size: 0.875rem; margin-bottom: 0.5rem;">${grade.actividad}</div>
+                                <div style="color: #64748b; font-size: 0.875rem;">${grade.fecha}</div>
+                                ${grade.comentarios ? `<div style="margin-top: 0.5rem; font-size: 0.875rem; font-style: italic;">"${grade.comentarios}"</div>` : ''}
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 600; color: #6366f1;">${grade.nota}</div>
+                                <div style="font-size: 0.75rem; color: #64748b;">/ 10</div>
+                            </div>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+            } catch (error) {
+                list.innerHTML = '<p class="error">Error al cargar calificaciones</p>';
+                console.error(error);
+            }
+        }
+        window.loadGrades = loadGrades;
+
+        // Add Grade
+        document.getElementById('addGradeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, 'calificaciones'), {
+                    estudianteId: document.getElementById('gradeStudent').value,
+                    actividad: document.getElementById('gradeActivity').value,
+                    nota: parseFloat(document.getElementById('gradeScore').value),
+                    comentarios: document.getElementById('gradeComments').value,
+                    fecha: new Date().toISOString().split('T')[0],
+                    timestamp: Timestamp.now()
+                });
+                closeModal('addGradeModal');
+                document.getElementById('addGradeForm').reset();
+                loadGrades();
+            } catch (error) {
+                alert('Error al agregar calificación');
+                console.error(error);
+            }
+        });
+
+        // Modal Functions
+        window.openAddStudentModal = () => {
+            document.getElementById('addStudentModal').classList.add('active');
+        };
+
+        window.openAddGradeModal = () => {
+            document.getElementById('addGradeModal').classList.add('active');
+        };
+
+        window.closeModal = (modalId) => {
+            document.getElementById(modalId).classList.remove('active');
+        };
+    </script>
+</body>
+</html>
