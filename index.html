@@ -425,7 +425,7 @@
             </div>
 
             <!-- Students Tab -->
-            <div id="studentsTab" class="tab-content active">
+            <div id="studentsTab" class="tab-content">
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">Lista de Niños</h3>
@@ -530,6 +530,14 @@
 
     <button class="logout-btn hidden" id="logoutBtn" onclick="logout()">🚪 Cerrar Sesión</button>
 
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js');
+            });
+        }
+    </script>
+
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
@@ -552,6 +560,12 @@
 
         window.db = db;
         window.auth = auth;
+
+        function escapeHtml(val) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(val == null ? '' : String(val)));
+            return div.innerHTML;
+        }
 
         // Auth State
         onAuthStateChanged(auth, (user) => {
@@ -623,8 +637,8 @@
                     item.className = 'student-item';
                     item.innerHTML = `
                         <div class="student-info">
-                            <div class="student-name">${student.nombre} ${student.apellido}</div>
-                            <div class="student-age">${age} años</div>
+                            <div class="student-name">${escapeHtml(student.nombre)} ${escapeHtml(student.apellido)}</div>
+                            <div class="student-age">${escapeHtml(age)} años</div>
                         </div>
                         <div class="student-actions">
                             <button class="btn-small" style="background: #ef4444; color: white;" onclick="deleteStudent('${doc.id}')">🗑️</button>
@@ -674,6 +688,12 @@
         window.deleteStudent = async (id) => {
             if (confirm('¿Eliminar este estudiante?')) {
                 try {
+                    const asistSnap = await getDocs(query(collection(db, 'asistencia'), where('estudianteId', '==', id)));
+                    const calSnap = await getDocs(query(collection(db, 'calificaciones'), where('estudianteId', '==', id)));
+                    await Promise.all([
+                        ...asistSnap.docs.map(d => deleteDoc(doc(db, 'asistencia', d.id))),
+                        ...calSnap.docs.map(d => deleteDoc(doc(db, 'calificaciones', d.id)))
+                    ]);
                     await deleteDoc(doc(db, 'estudiantes', id));
                     loadStudents();
                 } catch (error) {
@@ -713,7 +733,7 @@
                     item.className = 'student-item';
                     item.innerHTML = `
                         <div class="student-info">
-                            <div class="student-name">${student.nombre} ${student.apellido}</div>
+                            <div class="student-name">${escapeHtml(student.nombre)} ${escapeHtml(student.apellido)}</div>
                         </div>
                         <div class="student-actions">
                             <button class="btn-small ${isPresent === true ? 'present' : ''}" onclick="markAttendance('${doc.id}', true)">✓ Presente</button>
@@ -787,7 +807,7 @@
                 studentsSnapshot.forEach(doc => {
                     const student = doc.data();
                     studentMap[doc.id] = `${student.nombre} ${student.apellido}`;
-                    select.innerHTML += `<option value="${doc.id}">${student.nombre} ${student.apellido}</option>`;
+                    select.innerHTML += `<option value="${doc.id}">${escapeHtml(student.nombre)} ${escapeHtml(student.apellido)}</option>`;
                 });
 
                 // Load grades
@@ -806,13 +826,13 @@
                     card.innerHTML = `
                         <div style="display: flex; justify-content: space-between; align-items: start;">
                             <div style="flex: 1;">
-                                <div style="font-weight: 600; margin-bottom: 0.5rem;">${studentMap[grade.estudianteId] || 'Estudiante'}</div>
-                                <div style="color: #64748b; font-size: 0.875rem; margin-bottom: 0.5rem;">${grade.actividad}</div>
-                                <div style="color: #64748b; font-size: 0.875rem;">${grade.fecha}</div>
-                                ${grade.comentarios ? `<div style="margin-top: 0.5rem; font-size: 0.875rem; font-style: italic;">"${grade.comentarios}"</div>` : ''}
+                                <div style="font-weight: 600; margin-bottom: 0.5rem;">${escapeHtml(studentMap[grade.estudianteId] || 'Estudiante')}</div>
+                                <div style="color: #64748b; font-size: 0.875rem; margin-bottom: 0.5rem;">${escapeHtml(grade.actividad)}</div>
+                                <div style="color: #64748b; font-size: 0.875rem;">${escapeHtml(grade.fecha)}</div>
+                                ${grade.comentarios ? `<div style="margin-top: 0.5rem; font-size: 0.875rem; font-style: italic;">"${escapeHtml(grade.comentarios)}"</div>` : ''}
                             </div>
                             <div style="text-align: center;">
-                                <div style="font-size: 2rem; font-weight: 600; color: #6366f1;">${grade.nota}</div>
+                                <div style="font-size: 2rem; font-weight: 600; color: #6366f1;">${escapeHtml(grade.nota)}</div>
                                 <div style="font-size: 0.75rem; color: #64748b;">/ 10</div>
                             </div>
                         </div>
